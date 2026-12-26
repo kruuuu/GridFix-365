@@ -1,0 +1,45 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.secret
+secrets/
+credentials/
+
+# Local configuration
+local.settings.json
+*.user
+*.suo
+
+# Temporary and backup files
+*.log
+*.tmp
+*.bak
+*.old
+*.zip
+
+# Power Platform authentication and local state
+.authprofiles/
+.pac/
+.powerplatform/
+
+# Build outputs
+bin/
+obj/
+node_modules/
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Operating system
+Thumbs.db
+.DS_Store
+
+# Editor settings
+.vscode/
+.idea/
