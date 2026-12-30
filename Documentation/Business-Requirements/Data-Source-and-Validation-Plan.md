@@ -1,6 +1,6 @@
 # GridFix 365 – Data Source and Validation Plan
 
-**Document status:** Partially validated – FMI dataset downloaded and initial validation completed; other public sources remain pending.
+**Document status:** Partially validated – FMI and Statistics Finland datasets downloaded and initial validation completed; Fingrid remains pending.
 **Project:** GridFix 365 – Energy & Smart-Building Maintenance Hub
 **Data approach:** Public-data-informed synthetic operational dataset
 **Geographical context:** Finland
@@ -102,33 +102,95 @@ These checks do not independently certify every observation against FMI's source
 
 ### 2.2 Statistics Finland – Building stock
 
-- Provider: Statistics Finland.
-- Dataset: Table 15er – Buildings by intended use, year of construction and heat source, 2025.
-- Source: https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__raku/15er.px/
-- Data:
-  - Number of buildings.
-  - Building floor area.
-  - Intended use of buildings.
-  - Year-of-construction groups.
-  - Heating-source categories.
-  - Regional information.
-- Planned geographical focus: Tampere and Pirkanmaa, where available.
+- **Provider:** Statistics Finland.
+- **Dataset:** Table 15er – Buildings by intended use, year of construction and heat source, 2025.
+- **Source:** https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__raku/15er.px/
+- **Dataset ID:** 15er.
+- **Download date:** 30 December 2026.
+- **Reference year:** 2025.
+- **Selected geographical area:** Tampere municipality.
+- **Selected building classification:** Total (all building types).
+- **Selected construction year:** Total (all construction periods).
+- **Selected heating source:** Total (all heating sources).
+- **Selected information:** Buildings and Building floor area.
+- **Format:** CSV (comma-delimited with heading).
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0). Statistics Finland must be acknowledged as the source when redistributing the data.
 
-**Intended use:**
+**Downloaded dataset results**
 
-- Establish realistic Finnish building classifications.
-- Inform fictional site categories.
-- Inform heating-system assumptions.
-- Provide regional statistical context in Power BI.
+The selected Statistics Finland table returned the following aggregate figures:
 
-**Status:** Not yet downloaded or validated.
+| Measure | Value | Unit |
+|---|---:|---|
+| Number of buildings | 30,487 | Buildings |
+| Building floor area | 20,531,370 | m² |
 
-**Limitations:**
+The downloaded extract contains one data record for Tampere in 2025. This is expected because the query selected the total category for building classification, construction year and heating source.
 
-- Statistics describe groups of buildings, not our fictional individual properties.
-- Aggregated statistics cannot be treated as individual building records.
-- Reuse and copyright conditions must be checked before publishing extracts.
-- Dataset availability, table definitions and selected reference year must be confirmed during collection.
+**File information**
+
+- Original downloaded filename: `15er_20261230-160831.csv`
+- Repository filename: `Tampere_Building_Stock_2025.csv`
+- Repository location: `Data/Reference-Data/Statistics-Finland-Building-Stock/`
+- Original download and repository copy were compared using SHA256.
+- **SHA256:** `6CEA70040DE3DA4EA53350C6E10EE4F84DFEA7FFA92F286ECAFDCA27A9FCB7D3`
+- **File integrity result:** Original and copied files have identical SHA256 hashes.
+
+**Initial download and validation results**
+
+| Validation item | Result |
+|---|---|
+| Source and table identifier | Verified – Statistics Finland, Table 15er |
+| Geographic selection | Tampere |
+| Reference year | 2025 |
+| CSV readability | Passed |
+| CSV headers | Identified and verified |
+| Actual data records | 1 |
+| Region value | Tampere |
+| Building classification | Total |
+| Construction year | Total |
+| Heating source | Total |
+| Buildings value | 30,487 |
+| Building floor area | 20,531,370 m² |
+| Numeric conversion | Both numerical values successfully converted |
+| Original and copied file integrity | Passed – matching SHA256 hashes |
+
+The downloaded CSV contains a dataset-title line followed by a blank line, then the actual column headings and data record. During validation, the first two lines were skipped to correctly import the CSV data using PowerShell.
+
+CSV imports initially represent values as strings. Both numerical fields were successfully converted to numeric values for validation.
+
+**Statistics Finland table revision notes**
+
+The source table displayed the following revision information when downloaded:
+
+- 22 September 2026: The heating-source category of approximately 16,000 buildings was corrected from solar energy to other or unknown.
+- 14 August 2026: Excessively large floor areas recorded for residential buildings were corrected.
+- 12 June 2026: The table was corrected because technical issues had caused some table sum data to be duplicated.
+
+These source revision notes are retained as part of the dataset's documentation.
+
+**Intended use in GridFix 365**
+
+- Provide real-world Finnish building-stock context.
+- Support documentation of the scale and characteristics of the Finnish building sector.
+- Provide an aggregate reference figure for a Power BI contextual dashboard.
+- Help establish a realistic background for fictional GridFix sites and facilities.
+
+**Limitations**
+
+- The downloaded extract contains aggregate municipality-level statistics, not individual building records.
+- It does not identify individual properties, addresses, equipment or building owners.
+- The total building floor area must not be interpreted as the floor area of any individual GridFix site.
+- It does not provide individual building energy consumption or meter readings.
+- It must not be used to claim that our synthetic buildings represent actual Tampere properties.
+- The selected extract contains only the overall totals, not detailed breakdowns by building type, construction period or heating source.
+- Statistics Finland's figures are subject to the revisions and definitions published by the provider.
+
+**Initial validation assessment**
+
+The dataset passed the initial checks for file integrity, CSV readability, column identification, geographic selection, reference year, record count and numerical value conversion.
+
+The downloaded data is suitable as an aggregate reference dataset for GridFix 365 documentation and contextual analysis. It is not suitable for creating individual Dataverse building records or actual building-level energy readings.
 
 ### 2.3 Fingrid – Electricity consumption in Finland
 
@@ -257,4 +319,4 @@ GridFix 365 will use a transparent hybrid data strategy:
 
 The approach will support Dataverse development, Power Apps, Power Automate and Power BI while maintaining a clear distinction between actual data and simulated demonstration data.
 
-**Important:** The FMI dataset has been downloaded and passed initial validation, with three missing hourly observations documented. Statistics Finland and Fingrid remain planned sources pending download and validation. Final record volumes, selected periods and data-generation formulas will be confirmed during implementation and documented with the resulting datasets.
+**Important:** The FMI and Statistics Finland datasets have been downloaded and passed initial validation. The FMI dataset has three missing hourly observations, which are documented. The Fingrid dataset remains pending download and validation. Final record volumes, selected periods and data-generation formulas will be confirmed during implementation and documented with the resulting datasets.
