@@ -1,9 +1,9 @@
 # GridFix 365 – Data Source and Validation Plan
 
-**Document status:** Partially validated – FMI and Statistics Finland datasets downloaded and initial validation completed; Fingrid remains pending.
-**Project:** GridFix 365 – Energy & Smart-Building Maintenance Hub
-**Data approach:** Public-data-informed synthetic operational dataset
-**Geographical context:** Finland
+**Document status:** All three selected public datasets downloaded and initially validated; known data-quality limitations documented for FMI and Fingrid.  
+**Project:** GridFix 365 – Energy & Smart-Building Maintenance Hub  
+**Data approach:** Public-data-informed synthetic operational dataset  
+**Geographical context:** Finland  
 **Last updated:** 30 December 2026
 
 ## 1. Purpose
@@ -194,30 +194,101 @@ The downloaded data is suitable as an aggregate reference dataset for GridFix 36
 
 ### 2.3 Fingrid – Electricity consumption in Finland
 
-- Provider: Fingrid.
-- Dataset ID: 124.
-- Dataset: Electricity consumption in Finland.
-- Source: https://data.fingrid.fi/en/datasets/124
-- Data: National electricity consumption observations.
-- Resolution: 15-minute data for recent observations; earlier data has hourly resolution.
-- Unit: MWh/h.
-- Historical availability: From 2014.
-- Licence: Creative Commons Attribution 4.0 International, as identified in the original source plan; verify applicable terms before redistribution.
+- **Provider:** Fingrid.
+- **Dataset ID:** 124.
+- **Dataset:** Electricity consumption in Finland.
+- **Source:** https://data.fingrid.fi/en/datasets/124
+- **Data:** National electricity consumption observations.
+- **Selected period:** 1 January–31 December 2025.
+- **Resolution:** 15-minute observations.
+- **Unit:** MWh/h.
+- **Time zone:** UTC in the downloaded timestamps.
+- **Download format:** CSV, with each time period on its own row.
+- **Download date:** 30 December 2026.
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0), as displayed on the Fingrid dataset page.
 
 **Intended use:**
 
 - Provide national electricity-demand context.
 - Demonstrate time-series visualisations.
 - Compare broad seasonal patterns.
+- Provide national reference information alongside synthetic building-level energy scenarios.
 
-**Status:** Not yet downloaded or validated.
+**File information**
 
-**Limitations:**
+- Original downloaded filename: `124_2025-01-01T0000_2025-12-31T2359.csv`
+- Repository filename: `Finland_Electricity_Consumption_2025.csv`
+- Repository location: `Data/Reference-Data/Fingrid-Electricity/`
+- File format: Semicolon-delimited CSV with UTF-8 encoding.
+- Repository copy and original download were compared using SHA256.
+- **SHA256:** `EB9A2D945BF33A1E4121FA237C53A6E0B423A00C1DDA93251D5ADB09D878568B`
+- **File integrity result:** Original and repository copies have identical SHA256 hashes.
 
-- This dataset represents national electricity consumption.
-- It does not represent individual buildings or local building meters.
+**Initial download and validation results**
+
+The selected date range represents 365 days in 2025, with 96 expected quarter-hour intervals per day.
+
+| Validation item | Result |
+|---|---:|
+| Expected quarter-hour intervals | 35,040 |
+| Actual downloaded records | 35,009 |
+| Missing expected timestamps | 32 |
+| Actual timestamps aligned to expected quarter-hour grid | 35,008 |
+| Misaligned timestamps | 1 |
+| Records with 15-minute duration | 35,008 |
+| Records with 30-minute duration | 1 |
+| Continuity issues between consecutive records | 28 |
+| Duplicate start timestamps | 0 |
+| Empty consumption values | 0 |
+| Invalid numeric consumption values | 0 |
+| Records outside the selected period boundaries | 0 |
+
+The expected timestamp-grid coverage is approximately 99.91% (35,008 of 35,040 expected timestamps). This is a timestamp coverage measure and does not mean that all downloaded intervals are valid or complete.
+
+**Identified data-quality issues**
+
+1. **Missing expected timestamps:** 32 expected quarter-hour start timestamps are absent from the downloaded data.
+2. **Timestamp misalignment:** One record starts at `2025-03-30T10:45:02.000Z` instead of the expected `2025-03-30T10:45:00.000Z`. Its end time is also shifted by two seconds, resulting in a two-second gap and overlap with neighbouring records.
+3. **Incorrect interval duration:** One record, from `2025-05-08T11:30:00.000Z` to `2025-05-08T12:00:00.000Z`, has a duration of 30 minutes rather than 15 minutes. Its consumption value cannot be reliably divided into two separate quarter-hour measurements using the downloaded information.
+4. **Continuity issues:** The comparison of each record's end timestamp with the following record's start timestamp identified 28 non-contiguous transitions. These include gaps and the two-second timestamp misalignment. They are not 28 additional missing records.
+
+The original downloaded data has not been corrected, interpolated, split or otherwise modified.
+
+**Repeat-download comparison**
+
+The same Fingrid dataset and date range were downloaded a second time to check whether the identified issues were reproducible.
+
+| Comparison item | Result |
+|---|---|
+| First download record count | 35,009 |
+| Second download record count | 35,009 |
+| First download file size | 2,165,142 bytes |
+| Second download file size | 2,165,142 bytes |
+| SHA256 comparison | Identical |
+| Record comparison using PowerShell Compare-Object | 0 differences |
+
+The second download was byte-for-byte identical to the first download. The identified data-quality issues were therefore reproducible in the repeated export.
+
+Only one copy of the CSV is retained in the GridFix repository. The duplicate second download is not required.
+
+**Initial validation assessment**
+
+The dataset passed the initial checks for CSV readability, expected columns, numeric consumption values, duplicate start timestamps and selected-period boundaries.
+
+However, the missing timestamps, one two-second timestamp misalignment, one 30-minute interval and continuity issues are documented limitations.
+
+The dataset is retained as a national electricity-consumption reference source because its intended use is contextual analysis rather than individual-building measurement.
+
+Any future analysis requiring complete quarter-hour intervals must explicitly handle or exclude incomplete and invalid intervals. Missing values must not be silently interpolated, and the 30-minute observation must not be treated as two independent 15-minute measurements.
+
+**Limitations**
+
+- The dataset represents national Finnish electricity consumption, not individual buildings or local building meters.
 - It must not be used as a direct replacement for building-level meter readings.
-- The selected period, resolution, units and licence will be checked against the downloaded dataset metadata.
+- The export contains missing expected timestamps and documented interval anomalies.
+- A repeat download returned exactly the same data and did not resolve these issues.
+- Any aggregation, filtering or transformation must be documented separately.
+- The original CSV remains unchanged in the repository.
 
 ## 3. Synthetic operational data
 
@@ -319,4 +390,4 @@ GridFix 365 will use a transparent hybrid data strategy:
 
 The approach will support Dataverse development, Power Apps, Power Automate and Power BI while maintaining a clear distinction between actual data and simulated demonstration data.
 
-**Important:** The FMI and Statistics Finland datasets have been downloaded and passed initial validation. The FMI dataset has three missing hourly observations, which are documented. The Fingrid dataset remains pending download and validation. Final record volumes, selected periods and data-generation formulas will be confirmed during implementation and documented with the resulting datasets.
+**Important:** All three selected public datasets have now been downloaded and initially validated. The FMI dataset has three missing hourly observations. The Fingrid dataset has missing timestamps and interval anomalies, which were reproduced in a second identical download. Statistics Finland's dataset contains one aggregate record for Tampere. These limitations are documented above. Final record volumes, selected periods and data-generation formulas will be confirmed during implementation and documented with the resulting datasets.
